@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đổi Giọng AI</title>
+<script src="https://js.puter.com/v2/"></script>
+<style>
+  :root { --bg:#0f1020; --card:#1a1b33; --line:#2c2e52; --text:#f1f1f8; --muted:#9a9cc0; --accent:#ff6fa8; --accent2:#8b5cf6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px); }
+  .wrap { max-width:480px; margin:0 auto; }
+  h1 { font-size:24px; margin:24px 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .step { font-size:12px; color:var(--accent); font-weight:700; letter-spacing:.5px; margin-bottom:10px; }
+  button, select { font:inherit; }
+  .btn { width:100%; border:0; border-radius:12px; padding:14px; font-size:16px; font-weight:600; color:#fff;
+         background:linear-gradient(135deg,var(--accent),var(--accent2)); cursor:pointer; }
+  .btn:disabled { opacity:.5; }
+  .btn.rec { background:#e5484d; }
+  .btn.ghost { background:transparent; border:1px solid var(--line); color:var(--text); margin-top:10px; }
+  select { width:100%; padding:13px; border-radius:12px; background:#12132a; color:var(--text); border:1px solid var(--line); font-size:16px; }
+  audio { width:100%; margin-top:12px; }
+  .status { font-size:14px; color:var(--muted); margin-top:10px; min-height:20px; }
+  .status.err { color:#ff8a8a; }
+  .timer { text-align:center; font-size:28px; font-variant-numeric:tabular-nums; margin:4px 0 12px; }
+  a.dl { display:block; text-align:center; margin-top:12px; color:var(--accent); font-weight:600; text-decoration:none; }
+  .hint { font-size:13px; color:var(--muted); line-height:1.5; margin-top:10px; }
+  input[type=file] { display:none; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎙️ Đổi Giọng AI</h1>
+  <p class="sub">Thu âm giọng của bạn, đổi sang giọng nữ ngọt ngào.</p>
+
+  <div class="card">
+    <div class="step">BƯỚC 1 · THU ÂM</div>
+    <div class="timer" id="timer">00:00</div>
+    <button class="btn" id="recBtn">⏺ Bắt đầu thu</button>
+    <label class="btn ghost" for="fileIn" style="display:block;text-align:center;cursor:pointer">📁 Hoặc chọn file ghi âm</label>
+    <input type="file" id="fileIn" accept="audio/*">
+    <audio id="srcAudio" controls class="hidden"></audio>
+    <div class="hint">Mẹo: hãy nói bằng giọng Hà Nội, nhẹ nhàng, thật rõ chữ. AI giữ lại cách phát âm và ngữ điệu của bạn, chỉ đổi chất giọng.</div>
+  </div>
+
+  <div class="card">
+    <div class="step">BƯỚC 2 · CHỌN GIỌNG</div>
+    <select id="voice">
+      <option value="XrExE9yKIg1WjnnlVkGX">Matilda · ấm áp, ngọt (khuyên dùng)</option>
+      <option value="EXAVITQu4vr4xnSDxMaL">Sarah · mềm mại</option>
+      <option value="21m00Tcm4TlvDq8ikWAM">Rachel · dịu, điềm tĩnh</option>
+      <option value="LcfcDJNUP1GQjkzn1xUU">Emily · nhẹ nhàng</option>
+      <option value="pMsXgVXv3BLzUgSXRplE">Serena · dễ chịu</option>
+      <option value="ThT5KcBeYPX3keUQqHPh">Dorothy · trong, dễ thương</option>
+      <option value="piTKgcLEGmPE4e6mEKli">Nicole · thì thầm</option>
+      <option value="AZnzlk1XvdvUeBnXmlld">Domi · mạnh mẽ</option>
+      <option value="oWAxZDx7w5VEj9dCyTzz">Grace · trẻ trung</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="step">BƯỚC 3 · ĐỔI GIỌNG</div>
+    <button class="btn" id="convertBtn" disabled>✨ Đổi giọng</button>
+    <div class="status" id="status"></div>
+    <div id="out"></div>
+    <div class="hint">Lần đầu bấm, có thể hiện cửa sổ đăng nhập Puter (miễn phí). Nếu không thấy, hãy cho phép pop-up của Safari.</div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let recorder = null, chunks = [], stream = null, timerId = null, startTs = 0;
+let currentFile = null;
+
+function setStatus(msg, err) { const s = $('status'); s.textContent = msg || ''; s.className = 'status' + (err ? ' err' : ''); }
+
+function pickMime() {
+  const list = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+  for (const m of list) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }
+  return '';
+}
+
+function setSource(file) {
+  currentFile = file;
+  const a = $('srcAudio');
+  a.src = URL.createObjectURL(file);
+  a.classList.remove('hidden');
+  $('convertBtn').disabled = false;
+  $('out').innerHTML = '';
+  setStatus('');
+}
+
+function tick() {
+  const s = Math.floor((Date.now() - startTs) / 1000);
+  $('timer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+async function startRec() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    setStatus('Không truy cập được micro. Hãy cho phép micro cho Safari trong Cài đặt.', true);
+    return;
+  }
+  const mime = pickMime();
+  recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+  chunks = [];
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const type = recorder.mimeType || mime || 'audio/mp4';
+    const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+    const blob = new Blob(chunks, { type });
+    setSource(new File([blob], 'ghi-am.' + ext, { type }));
+    stream.getTracks().forEach(t => t.stop());
+  };
+  recorder.start();
+  startTs = Date.now();
+  timerId = setInterval(tick, 250);
+  $('recBtn').textContent = '⏹ Dừng thu';
+  $('recBtn').classList.add('rec');
+  setStatus('Đang thu âm...');
+}
+
+function stopRec() {
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  clearInterval(timerId);
+  $('recBtn').textContent = '⏺ Thu lại';
+  $('recBtn').classList.remove('rec');
+  setStatus('');
+}
+
+$('recBtn').addEventListener('click', () => {
+  if (recorder && recorder.state === 'recording') stopRec(); else startRec();
+});
+
+$('fileIn').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (f) setSource(f);
+});
+
+$('convertBtn').addEventListener('click', async () => {
+  if (!currentFile) return;
+  const btn = $('convertBtn');
+  btn.disabled = true;
+  $('out').innerHTML = '';
+  setStatus('Đang đổi giọng, đợi vài giây...');
+  try {
+    const audio = await puter.ai.speech2speech({
+      audio: currentFile,
+      voice: $('voice').value
+    });
+    audio.controls = true;
+    $('out').appendChild(audio);
+    const dl = document.createElement('a');
+    dl.className = 'dl';
+    dl.textContent = '⬇ Tải về';
+    dl.href = audio.src;
+    dl.download = 'giong-moi.mp3';
+    $('out').appendChild(dl);
+    setStatus('Xong! Bấm play để nghe.');
+  } catch (err) {
+    const msg = (err && (err.message || (err.error && err.error.message))) || JSON.stringify(err);
+    setStatus('Lỗi: ' + msg, true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
