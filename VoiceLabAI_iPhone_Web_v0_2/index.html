@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b18"><title>VoiceLab AI</title>
+<style>
+:root{--bg:#090b18;--panel:#15182b;--purple:#a78bfa;--muted:#9aa0ba}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#29204c 0,#101226 38%,var(--bg) 75%);color:#f8f7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 92px)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand small{letter-spacing:3px;color:var(--purple);font-weight:800;font-size:10px}.brand h1{font-size:25px;margin:4px 0 0}.logo{width:46px;height:46px;border:1px solid #51427d;border-radius:16px;display:grid;place-items:center;color:var(--purple);font-size:23px;background:#211c3b}
+.screen{display:none}.screen.active{display:block}.hero{padding:20px;border-radius:26px;background:linear-gradient(135deg,#382760,#1a2141 72%);border:1px solid #514477;box-shadow:0 18px 50px #0005}
+.eyebrow{font-size:10px;letter-spacing:1.8px;color:#d8caff;font-weight:800}.wave{height:78px;display:flex;align-items:center;justify-content:center;gap:4px;margin:12px 0}.wave i{display:block;width:5px;border-radius:9px;background:linear-gradient(#d7c7ff,#8b72df);height:var(--h);opacity:.9}
+.status{text-align:center;font-size:11px;letter-spacing:1.5px;font-weight:800;color:#e4dcff;margin-bottom:15px}
+.actions{display:flex;gap:10px}.btn{border:0;border-radius:15px;padding:14px 12px;font-weight:750;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;flex:1}.primary{background:#fff;color:#171329}.secondary{background:#ffffff1b;color:#fff;border:1px solid #ffffff20}.btn:disabled{opacity:.4}
+.section-title{font-size:11px;letter-spacing:2px;color:#9da1ba;font-weight:800;margin:23px 0 12px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{padding:16px;border:1px solid #ffffff10;background:#ffffff09;border-radius:18px;min-height:112px;cursor:pointer}.tile .ico{font-size:22px;color:var(--purple)}.tile b{display:block;margin:9px 0 4px;font-size:14px}.tile small{color:var(--muted);font-size:11px;line-height:1.4}
+.note{font-size:11px;color:#a4a8c0;line-height:1.55;margin:16px 2px}.card{background:#14172a;border:1px solid #ffffff12;border-radius:20px;padding:17px;margin-bottom:13px}.page-title{font-size:25px;margin:5px 0 18px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted);font-size:12px}.slider{margin:16px 0}.slider label{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.slider output{color:var(--purple)}input[type=range]{width:100%;accent-color:#a78bfa;margin-top:12px}
+select{background:#252944;color:white;border:1px solid #ffffff20;border-radius:12px;padding:12px;width:100%;margin-top:10px}
+.filebox{display:block;padding:17px;border:1px dashed #6f6298;border-radius:17px;text-align:center;color:#c9c1e5;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;padding:10px 15px calc(env(safe-area-inset-bottom) + 9px);background:#0c0e1df2;backdrop-filter:blur(18px);border-top:1px solid #ffffff12;display:flex;justify-content:center;z-index:5}nav .inner{width:min(520px,100%);display:flex}nav button{background:none;border:0;color:#8288a5;flex:1;font-size:10px;padding:7px}nav button span{display:block;font-size:20px;margin-bottom:4px}nav button.active{color:var(--purple)}
+audio{width:100%;margin-top:12px;height:38px}.badge{border-radius:30px;background:#ffffff12;color:#d8caff;padding:6px 10px;font-size:10px;font-weight:800}
+</style>
+</head>
+<body><div class="app">
+<header><div class="brand"><small>VOICELAB</small><h1>AI Voice Studio</h1></div><div class="logo">〰</div></header>
+<section id="home" class="screen active">
+<div class="hero"><div class="row"><span class="eyebrow">VOICE WORKSPACE</span><span class="badge">DSP 0.2</span></div>
+<div class="wave" aria-hidden="true"><i style="--h:15px"></i><i style="--h:32px"></i><i style="--h:49px"></i><i style="--h:25px"></i><i style="--h:62px"></i><i style="--h:37px"></i><i style="--h:55px"></i><i style="--h:22px"></i><i style="--h:44px"></i><i style="--h:65px"></i><i style="--h:28px"></i><i style="--h:48px"></i><i style="--h:19px"></i><i style="--h:39px"></i><i style="--h:58px"></i><i style="--h:26px"></i><i style="--h:45px"></i><i style="--h:18px"></i><i style="--h:35px"></i><i style="--h:54px"></i><i style="--h:23px"></i></div>
+<div class="status" id="status">SẴN SÀNG TẠO GIỌNG</div>
+<div class="actions"><button class="btn primary" id="recordBtn">🎙 Thu âm</button><button class="btn secondary" id="playBtn" disabled>▶ Nghe thử</button></div>
+<audio id="audio" controls hidden></audio></div>
+<div class="section-title">CÔNG CỤ PHÒNG THU</div><div class="tiles">
+<div class="tile" onclick="show('studio')"><div class="ico">✧</div><b>AI Converter</b><small>Chuyển đổi giọng AI, đang phát triển</small></div>
+<div class="tile" onclick="show('studio')"><div class="ico">☷</div><b>Voice Effects</b><small>Pitch · Bass · Treble · Reverb</small></div>
+<div class="tile" onclick="show('audioTab')"><div class="ico">♫</div><b>My Recordings</b><small>Bản ghi và âm thanh của bạn</small></div>
+<div class="tile" onclick="document.getElementById('fileInput').click()"><div class="ico">⇧</div><b>Import Audio</b><small>Chọn file âm thanh từ iPhone</small></div></div>
+<p class="note">Hiệu ứng DSP tác động trực tiếp khi nghe thử. Âm thanh được xử lý trong trình duyệt, không tự tải lên máy chủ.</p></section>
+<section id="studio" class="screen"><div class="eyebrow">VOICE STUDIO</div><h2 class="page-title">Tinh chỉnh âm thanh</h2>
+<div class="card"><div class="row"><b>Phong cách chuyển giọng</b><span class="badge">AI chưa kết nối</span></div><select id="voice"><option>Natural Voice · Tự nhiên</option><option>Nam → Nữ · cần AI</option><option>Nữ → Nam · cần AI</option><option>Anime / Character · cần AI</option><option>Robot / Sci‑Fi · hiệu ứng cơ bản</option></select></div>
+<div class="card">
+<div class="slider"><label>Pitch <output id="pitchOut">0 st</output></label><input id="pitch" type="range" min="-12" max="12" value="0"></div>
+<div class="slider"><label>Bass <output id="bassOut">0 dB</output></label><input id="bass" type="range" min="-12" max="12" value="0"></div>
+<div class="slider"><label>Treble <output id="trebleOut">0 dB</output></label><input id="treble" type="range" min="-12" max="12" value="0"></div>
+<div class="slider"><label>Reverb <output id="reverbOut">0%</output></label><input id="reverb" type="range" min="0" max="100" value="0"></div>
+<button class="btn secondary" style="width:100%" id="reset">Đặt lại thông số</button>
+<p class="note">Pitch hiện dùng đổi cao độ kèm thay đổi tốc độ phát. Bass/Treble dùng bộ lọc EQ; Reverb tạo tiếng vang. Đây chưa phải đổi giọng AI giữ nguyên chất giọng.</p></div></section>
+<section id="audioTab" class="screen"><div class="eyebrow">YOUR LIBRARY</div><h2 class="page-title">Bản ghi của tôi</h2>
+<div class="card" id="recordItem"><div class="muted">Chưa có bản ghi. Hãy thu âm từ trang Home hoặc nhập file âm thanh.</div></div>
+<label class="filebox" for="fileInput">＋<br><b>Nhập âm thanh từ iPhone</b><br><small class="muted">M4A · MP3 · WAV · AAC</small></label><input id="fileInput" type="file" accept="audio/*" style="display:none">
+<p class="note">Tệp âm thanh được xử lý cục bộ trên thiết bị.</p></section>
+</div><nav><div class="inner"><button class="active" data-tab="home"><span>⌂</span>Home</button><button data-tab="studio"><span>☷</span>Studio</button><button data-tab="audioTab"><span>♫</span>Audio</button></div></nav>
+<script>
+const $=id=>document.getElementById(id);let recorder,chunks=[],blob=null,stream=null,ctx=null,source=null,filters=[],convolver=null,dry=null,wet=null,mix=null,graphReady=false;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+const audio=$('audio'),recordBtn=$('recordBtn'),playBtn=$('playBtn');
+function makeImpulse(context,seconds=2.2,decay=2.4){const rate=context.sampleRate,length=Math.floor(rate*seconds),buf=context.createBuffer(2,length,rate);for(let ch=0;ch<2;ch++){const data=buf.getChannelData(ch);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,decay)}return buf}
+async function setupGraph(){
+ if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state==='suspended')await ctx.resume();
+ if(!source){source=ctx.createMediaElementSource(audio);const low=ctx.createBiquadFilter();low.type='lowshelf';low.frequency.value=180;const high=ctx.createBiquadFilter();high.type='highshelf';high.frequency.value=3200;convolver=ctx.createConvolver();convolver.buffer=makeImpulse(ctx);dry=ctx.createGain();wet=ctx.createGain();mix=ctx.createGain();source.connect(low);low.connect(high);high.connect(dry);high.connect(convolver);convolver.connect(wet);dry.connect(mix);wet.connect(mix);mix.connect(ctx.destination);graphReady=true;filters=[low,high]}
+ applyEffects();
+}
+function applyEffects(){if(!graphReady)return;const p=Number($('pitch').value),b=Number($('bass').value),t=Number($('treble').value),r=Number($('reverb').value);audio.playbackRate=Math.pow(2,p/12);audio.preservesPitch=false;filters[0].gain.value=b;filters[1].gain.value=t;dry.gain.value=1;wet.gain.value=r/100*.75}
+recordBtn.onclick=async()=>{if(recorder&&recorder.state==='recording'){recorder.stop();recordBtn.textContent='🎙 Thu âm';$('status').textContent='ĐÃ LƯU BẢN GHI';return}
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});audio.src=URL.createObjectURL(blob);audio.hidden=false;playBtn.disabled=false;renderRecording('Bản ghi mới',blob);stream.getTracks().forEach(t=>t.stop())};recorder.start();recordBtn.textContent='■ Dừng thu';$('status').textContent='ĐANG THU ÂM'}catch(e){alert('Không mở được micro. Hãy mở bằng HTTPS và cho phép Safari truy cập Microphone.')}};
+playBtn.onclick=async()=>{if(audio.paused){await setupGraph();audio.play()}else audio.pause()};
+audio.onplay=()=>{playBtn.textContent='Ⅱ Tạm dừng';$('status').textContent='ĐANG PHÁT HIỆU ỨNG'};
+audio.onpause=()=>playBtn.textContent='▶ Nghe thử';
+function renderRecording(name,b){$('recordItem').innerHTML='';const row=document.createElement('div');row.className='row';const title=document.createElement('b');title.textContent='♫ '+name;const badge=document.createElement('span');badge.className='badge';badge.textContent='Sẵn sàng';row.append(title,badge);$('recordItem').append(row);const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(b);a.style.width='100%';$('recordItem').append(a);const link=document.createElement('a');link.textContent='Tải bản ghi gốc xuống';link.href=a.src;link.download='VoiceLab-recording';link.style.color='#c4b5ff';link.style.display='inline-block';link.style.marginTop='12px';$('recordItem').append(link)}
+$('fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;blob=f;audio.src=URL.createObjectURL(f);audio.hidden=false;playBtn.disabled=false;renderRecording(f.name,f);show('audioTab')};
+['pitch','bass','treble','reverb'].forEach(id=>$(id).oninput=()=>{$(id+'Out').textContent=$(id).value+(id==='reverb'?'%':id==='pitch'?' st':' dB');applyEffects()});
+$('reset').onclick=()=>['pitch','bass','treble','reverb'].forEach(id=>{$(id).value=0;$(id).dispatchEvent(new Event('input'))});
+audio.addEventListener('loadedmetadata',()=>{if(graphReady)applyEffects()});
+</script></body></html>
